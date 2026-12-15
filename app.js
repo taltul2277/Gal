@@ -69,7 +69,7 @@ if(STATIC&&!SIGNUP_URL){form.hidden=true;$('#soon-go').hidden=true;$('.fine').te
 else if(STATIC){$('.fine').textContent='האימייל נשמר רק כדי לעדכן אתכם על ההזמנות של גל. מיד אחרי ההרשמה יגיע אליכם מייל עם המקום שלכם בתור.'}
 let dbP=null;const getDb=()=>dbP||(dbP=(window.claude&&claude.use?Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),15000))]):Promise.resolve(null)).catch(()=>null));
 form.addEventListener('submit',async e=>{
- e.preventDefault();const v=em.value.trim();
+ e.preventDefault();if(STATIC&&!SIGNUP_URL){msg.textContent='רשימת ההמתנה באימייל תיפתח כאן בקרוב.';msg.dataset.s='';return}const v=em.value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)||v.length>254){msg.textContent='האימייל לא נראה תקין. בדקו אותו ונסו שוב.';msg.dataset.s='err';em.focus();return}
  sendB.disabled=true;msg.dataset.s='';msg.textContent='שומר…';
  try{if(STATIC){
