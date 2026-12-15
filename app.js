@@ -34,9 +34,13 @@ const P=[
  {id:'phone',name:'כיסוי גל לטלפון',desc:'כיסוי קשיח עם GAL ענק לאורך, שוליים מוגבהים מסביב למצלמה.',price:79,colors:['blk','cob','wh']},
  {id:'key',name:'מחזיק מפתחות גל',desc:'מחזיק מפתחות מאקריליק שקוף עם התמונה של גל, טבעת מתכת ושרשרת.',price:29,colors:['cob','blk','yel']},
  {id:'poster',name:'פוסטר גל',desc:'פוסטר ממוסגר 50 על 70 עם גל באדום, והכיתוב השליט של האנימה. הצבע הוא של המסגרת.',price:49,colors:['blk','wh','cob']},
- {id:'stickers',name:'מדבקות גל',desc:'דף של שש מדבקות: GAL, אגדה, מינטו, השליט וגל עצמו. מגיע במתנה לרשימת ההמתנה.',price:19,colors:['wh']}
+ {id:'stickers',name:'מדבקות גל',desc:'דף של שש מדבקות: GAL, אגדה, מינטו, השליט וגל עצמו. מגיע במתנה לרשימת ההמתנה.',price:19,colors:['wh']},
+ {id:'mask',name:'מסכת גל',desc:'הפרצוף של גל על מקל עץ. מושלם לתמונה קבוצתית שבה כולם גל.',price:25,colors:['wh']},
+ {id:'duck',name:'ברווז האמבטיה של גל',desc:'ברווז גומי עם כתר זהב ו-GAL על הצד. השליט של האנימה גם שולט באמבטיה.',price:35,colors:['yel','cob','blk']},
+ {id:'crown',name:'כתר השליט',desc:'כתר זהב מפלסטיק עם אבני חן ו״השליט״ על הסרט. לכל מי שמרגיש קצת גל היום.',price:45,colors:['cob','blk','yel']},
+ {id:'door',name:'שלט לדלת של גל',desc:'צד אחד: ״השליט ישן, לא להעיר״. צד שני: ״השליט ער, אפשר להיכנס בתור״.',price:22,colors:['cob','blk','wh','yel']}
 ];
-const state={doll:'gry',hat:'cob',shirt:'wh',jacket:'blk',pants:'gry',shoes:'wh',boxers:'blk',briefs:'wh',bra:'blk',hoodie:'blk',socks:'wh',mug:'wh',beanie:'cob',bag:'blk',phone:'blk',key:'cob',poster:'blk',stickers:'wh'};
+const state={doll:'gry',hat:'cob',shirt:'wh',jacket:'blk',pants:'gry',shoes:'wh',boxers:'blk',briefs:'wh',bra:'blk',hoodie:'blk',socks:'wh',mug:'wh',beanie:'cob',bag:'blk',phone:'blk',key:'cob',poster:'blk',stickers:'wh',mask:'wh',duck:'yel',crown:'cob',door:'cob'};
 const size={};P.forEach(p=>{if(p.sizes)size[p.id]=p.sizes[Math.floor(p.sizes.length/2)]});
 
 $('#cards').innerHTML=P.map(p=>`
@@ -546,6 +550,80 @@ function makeStickers(){
  return {g,set(){}};
 }
 
+/* ---------- funny ones: Gal face mask on a stick ---------- */
+function makeMask(){
+ const g=new T.Group(),Rm=.52;
+ const pt=ctex(512,512,(c,w,h)=>{c.fillStyle='#f4f2ec';c.beginPath();c.arc(w/2,h/2,w/2-4,0,TAU);c.fill();
+  const im=PHOTO['g4.jpg'];c.save();c.beginPath();c.arc(w/2,h/2,w/2-22,0,TAU);c.clip();
+  if(im){const s=3.1,fw=im.width,fh=im.height;c.drawImage(im,w/2-(fw*.645)*w*s/fw,h/2-(fh*.3)*w*s/fw,w*s,fh*w*s/fw)}else{c.fillStyle='#1c1c24';c.fillRect(0,0,w,h);txt(c,'גל',w/2,h/2,160,1,'#ffffff',{font:'Rubik',wt:'900',dir:'rtl'})}
+  c.restore();c.lineWidth=14;c.strokeStyle='#e1121b';c.beginPath();c.arc(w/2,h/2,w/2-14,0,TAU);c.stroke()});
+ const disc=new T.CylinderGeometry(Rm,Rm,.02,72);disc.rotateX(Math.PI/2);
+ const card=new T.MeshStandardMaterial({color:0xf4f2ec,roughness:.8});
+ mesh(disc,card,0,.35,0,g);
+ const fg=planeUV(new T.CircleGeometry(Rm*.99,72),Rm*2,Rm*2);
+ const face=mesh(fg,new T.MeshStandardMaterial({map:pt,roughness:.55}),0,.35,.0111,g);face.castShadow=false;
+ const back=mesh(new T.CircleGeometry(Rm*.99,72),new T.MeshStandardMaterial({color:0xc8101b,roughness:.7}),0,.35,-.0111,g);back.rotation.y=Math.PI;
+ const bt=ctex(256,128,(c,w,h)=>txt(c,'GAL',w/2,h/2,90,1,'#ffffff',{maxW:w*.8}));bt.userData.draw();
+ const bl=mesh(planeUV(new T.PlaneGeometry(.5,.25),.5,.25),decalMat(bt),0,.35,-.013,g);bl.rotation.y=Math.PI;
+ mesh(new T.CylinderGeometry(.022,.022,1.05,16),new T.MeshStandardMaterial({color:0xc89a62,roughness:.75}),0,-.45,-.03,g);
+ pt.userData.draw();withPhoto('g4.jpg',()=>{pt.userData.draw();tq.add('mask')});
+ return {g,set(){}};
+}
+
+/* ---------- rubber duck with a crown ---------- */
+function makeDuck(){
+ const g=new T.Group();
+ const rub=new T.MeshPhysicalMaterial({color:0xffd400,roughness:.35,clearcoat:.8,clearcoatRoughness:.15});
+ const body=mesh(new T.SphereGeometry(.5,64,48),rub,0,0,0,g);body.scale.set(1.25,.78,.95);
+ const tail=mesh(new T.ConeGeometry(.2,.4,32),rub,-.62,.16,0,g);tail.rotation.z=Math.PI/2+.7;
+ const head=mesh(new T.SphereGeometry(.32,56,40),rub,.32,.56,0,g);
+ const beakM=new T.MeshPhysicalMaterial({color:0xff7a00,roughness:.4,clearcoat:.6});
+ const beak=mesh(new T.SphereGeometry(.15,32,20),beakM,.6,.5,0,g);beak.scale.set(1.2,.45,.85);
+ const eyeM=new T.MeshPhysicalMaterial({color:0x101014,roughness:.1,clearcoat:1});
+ [-1,1].forEach(s=>{mesh(new T.SphereGeometry(.05,20,14),eyeM,.52,.66,.17*s,g);mesh(new T.SphereGeometry(.016,10,8),new T.MeshBasicMaterial({color:0xffffff}),.565,.68,.17*s,g)});
+ const gold=new T.MeshStandardMaterial({color:0xf2c14e,metalness:1,roughness:.22});
+ const cr=new T.Group();cr.position.set(.3,.84,0);g.add(cr);
+ mesh(new T.CylinderGeometry(.16,.15,.1,40,1,true),gold,0,0,0,cr).material.side=T.DoubleSide;
+ for(let i=0;i<5;i++){const a=i/5*TAU;mesh(new T.ConeGeometry(.045,.11,12),gold,Math.cos(a)*.155,.1,Math.sin(a)*.155,cr)}
+ const gemM=new T.MeshPhysicalMaterial({color:0xc8101b,roughness:.05,clearcoat:1});
+ mesh(new T.OctahedronGeometry(.032),gemM,.16,0,0,cr);
+ const pt=ctex(512,256,(c,w,h,hex)=>txt(c,'GAL',w/2,h/2,170,1,hex==='#c8101b'?'#ffffff':'#e1121b',{maxW:w*.8}));
+ const side=new T.Mesh(surf(24,8,(u,v,p)=>{const th=(u-.5)*.9,ph=(v-.5)*.55;p.set(Math.sin(th)*Math.cos(ph)*.5*1.25*1.006,-.02+Math.sin(ph)*.5*.78*1.006,Math.cos(th)*Math.cos(ph)*.5*.95*1.006)},false),decalMat(pt,{rough:.35,clear:.8}));side.renderOrder=2;g.add(side);
+ return {g,set(hex){rub.color.set(hex);pt.userData.draw(hex);gemM.color.set(hex==='#c8101b'?0x1c1c24:0xc8101b)}};
+}
+
+/* ---------- the ruler's crown ---------- */
+function makeCrown(){
+ const g=new T.Group(),R=.55,Hb=.32,N=6;
+ const gold=new T.MeshStandardMaterial({color:0xf2c14e,metalness:1,roughness:.2,side:T.DoubleSide});
+ const band=surf(128,24,(u,v,p)=>{const th=(u-.5)*TAU,k=(u*N)%1,peak=Math.pow(1-Math.abs(k-.5)*2,1.6),top=Hb+.34*peak;p.set(Math.sin(th)*R*(1+.04*v),v*top,Math.cos(th)*R*(1+.04*v))},false);
+ mesh(band,gold,0,0,0,g);
+ const rim=mesh(new T.TorusGeometry(R+.01,.028,12,96),gold,0,.02,0,g);rim.rotation.x=Math.PI/2;
+ const rim2=mesh(new T.TorusGeometry(R+.016,.02,12,96),gold,0,Hb*.62,0,g);rim2.rotation.x=Math.PI/2;
+ const gemM=new T.MeshPhysicalMaterial({color:0xc8101b,roughness:.04,clearcoat:1,metalness:.1});
+ for(let i=0;i<N;i++){const th=(i+.5)/N*TAU-Math.PI,y=Hb+.34;mesh(new T.SphereGeometry(.045,20,14),gold,Math.sin(th)*R,y+.03,Math.cos(th)*R,g);
+  const gm=mesh(new T.OctahedronGeometry(.055),gemM,Math.sin(th)*(R+.03),Hb*.32,Math.cos(th)*(R+.03),g);gm.scale.set(1,1.3,.6);gm.rotation.y=th}
+ const pt=ctex(1024,128,(c,w,h,hex)=>{txt(c,'השליט',w*.5,h*.55,92,((Hb*.2)/128)/(TAU*R/1024),'#7a1010',{font:'Rubik',wt:'900',dir:'rtl',maxW:w*.22})});
+ const lab=new T.Mesh(surf(96,6,(u,v,p)=>{const th=(u-.5)*TAU;p.set(Math.sin(th)*(R+.012),Hb*.38+v*Hb*.2,Math.cos(th)*(R+.012))},false),decalMat(pt,{rough:.3}));lab.renderOrder=2;g.add(lab);
+ const vel=mesh(new T.SphereGeometry(R*.97,48,24,0,TAU,0,Math.PI/2),new T.MeshPhysicalMaterial({color:0x8e0b14,roughness:.9,sheen:1,sheenColor:new T.Color(0xff5060),sheenRoughness:.5}),0,.06,0,g);vel.scale.y=.42;
+ return {g,set(hex){gemM.color.set(hex==='#1c1c24'?0x1f8f4a:hex);vel.material.color.set(hex==='#1c1c24'?0x16161c:0x8e0b14);pt.userData.draw(hex)}};
+}
+
+/* ---------- door hanger: the ruler is asleep ---------- */
+function makeDoor(){
+ const g=new T.Group(),W=.7,Hd=1.7;
+ const s=rshape(W,Hd,.14),hole=new T.Path();hole.absarc(0,Hd/2-.25,.15,0,TAU,true);s.holes.push(hole);
+ const m=new T.MeshStandardMaterial({color:0xc8101b,roughness:.6});
+ mesh(new T.ExtrudeGeometry(s,{depth:.02,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:1,curveSegments:32}),m,0,0,-.01,g);
+ const mkFace=(lines,flip)=>{const t=ctex(420,1020,(c,w,h,hex)=>{const ink=ink2(hex);
+   c.fillStyle=ink;lines.forEach(([t2,y,sz,f])=>txt(c,t2,w/2,h*y,sz,1,ink,{font:f?undefined:'Rubik',wt:'900',dir:f?undefined:'rtl',maxW:w*.82}))});
+  const sh=rshape(W*.96,Hd*.96,.13);sh.holes.push(hole);
+  const pm=mesh(planeUV(new T.ShapeGeometry(sh,32),W*.96,Hd*.96),decalMat(t),0,0,flip?-.016:.016,g);if(flip)pm.rotation.y=Math.PI;return t};
+ const a=mkFace([['השליט',.36,84],['ישן',.47,84],['לא להעיר',.62,54],['zZz',.78,90,1],['GAL',.93,60,1]]);
+ const b=mkFace([['השליט',.36,84],['ער',.47,84],['אפשר להיכנס',.6,46],['בתור',.68,46],['GAL',.93,60,1]],1);
+ return {g,set(hex){m.color.set(hex);a.userData.draw(hex);b.userData.draw(hex)}};
+}
+
 /* ---------- sports bra (plain product, like the boxers) ---------- */
 function makeBra(){
  const g=new T.Group(),bf=folds(5,3);
@@ -638,13 +716,13 @@ function center(g){g.position.set(0,0,0);g.updateMatrixWorld(true);const b=new T
 
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,60);lights(scene);
 const PROD={doll:makeDoll(),hat:makeHat(),shirt:makeTop({}),jacket:makeTop({jacket:true}),pants:makePants({}),shoes:makeShoes(),boxers:makePants({kind:'boxers'}),briefs:makeBriefs(),bra:makeBra(),
- hoodie:makeTop({jacket:true,hoodie:true}),socks:makeSocks(),mug:makeMug(),beanie:makeBeanie(),bag:makeBag(),phone:makePhone(),key:makeKey(),poster:makePoster(),stickers:makeStickers()};
+ hoodie:makeTop({jacket:true,hoodie:true}),socks:makeSocks(),mug:makeMug(),beanie:makeBeanie(),bag:makeBag(),phone:makePhone(),key:makeKey(),poster:makePoster(),stickers:makeStickers(),mask:makeMask(),duck:makeDuck(),crown:makeCrown(),door:makeDoor()};
 PROD.hat.g.rotation.x=.22;
 const paint=()=>{for(const k in PROD)PROD[k].set(COLORS[state[k]][1])};paint();
 
 /* thumbnails: clones share geometry and materials with the scroll models */
 const tscene=new T.Scene(),tcam=new T.PerspectiveCamera(30,1,.1,60);lights(tscene);
-const TW={},TROT={doll:[0,-.35],hat:[.35,.7],shirt:[0,-.4],jacket:[0,-.5],pants:[0,-.35],shoes:[.15,.6],boxers:[0,-.4],briefs:[0,-.4],bra:[.1,-.35],hoodie:[0,-.45],socks:[.12,-.9],mug:[.2,-.45],beanie:[.25,-.3],bag:[.08,-.5],phone:[.05,-.35],key:[0,-.3],poster:[0,-.25],stickers:[.05,-.2]};
+const TW={},TROT={doll:[0,-.35],hat:[.35,.7],shirt:[0,-.4],jacket:[0,-.5],pants:[0,-.35],shoes:[.15,.6],boxers:[0,-.4],briefs:[0,-.4],bra:[.1,-.35],hoodie:[0,-.45],socks:[.12,-.9],mug:[.2,-.45],beanie:[.25,-.3],bag:[.08,-.5],phone:[.05,-.35],key:[0,-.3],poster:[0,-.25],stickers:[.05,-.2],mask:[0,-.3],duck:[.12,-.7],crown:[.35,-.3],door:[0,-.3]};
 for(const k in PROD){const c=PROD[k].g.clone(),w=new T.Group();const r=TROT[k];
  if(k==='doll'){const a=c.getObjectByName('armR');if(a)a.rotation.z=2.5;const h=c.getObjectByName('head');if(h)h.rotation.set(.05,-.15,0)}
  const inf=center(c);w.add(c);w.add(ground(inf.size.x*1.4+.4,inf.size.z*1.6+.6,inf.floor));w.rotation.set(r[0],r[1],0);w.visible=false;tscene.add(w);TW[k]=w}
@@ -679,11 +757,11 @@ const undies=new T.Group();
 function row(keys,gap){const G=new T.Group(),inf=keys.map(k=>center(PROD[k].g)),tot=inf.reduce((a,i)=>a+i.size.x,0)+gap*(keys.length-1),fl=Math.min(...inf.map(i=>i.floor));let x=-tot/2;
  keys.forEach((k,i)=>{const o=PROD[k].g;o.position.x+=x+inf[i].size.x/2;o.position.y+=fl-inf[i].floor;x+=inf[i].size.x+gap;G.add(o)});return G}
 const SCN={doll:PROD.doll,hat:PROD.hat,shirt:PROD.shirt,jacket:PROD.jacket,pants:PROD.pants,shoes:PROD.shoes,undies:{g:row(['boxers','bra','briefs'],.18)},
- hoodie:PROD.hoodie,cozy:{g:row(['beanie','socks'],.3)},desk:{g:row(['phone','mug','key'],.28)},gear:{g:row(['poster','bag','stickers'],.3)}};
-const ORDER=['doll','hat','shirt','jacket','pants','shoes','undies','hoodie','cozy','desk','gear'],NO=ORDER.length-1;
-const SC={doll:.92,hat:1.4,shirt:1.1,jacket:.92,pants:1,shoes:1.55,undies:.95,hoodie:.92,cozy:1.25,desk:1.15,gear:.95};
-const MSC={undies:.72,cozy:.85,desk:.78,gear:.6};
-const BASE={doll:.15,hat:.6,shirt:-.35,jacket:-.45,pants:-.3,shoes:.55,undies:-.3,hoodie:-.45,cozy:-.35,desk:-.3,gear:-.2};
+ hoodie:PROD.hoodie,cozy:{g:row(['beanie','socks'],.3)},desk:{g:row(['phone','mug','key'],.28)},gear:{g:row(['poster','bag','stickers'],.3)},fun:{g:row(['mask','duck','crown','door'],.26)}};
+const ORDER=['doll','hat','shirt','jacket','pants','shoes','undies','hoodie','cozy','desk','gear','fun'],NO=ORDER.length-1;
+const SC={doll:.92,hat:1.4,shirt:1.1,jacket:.92,pants:1,shoes:1.55,undies:.95,hoodie:.92,cozy:1.25,desk:1.15,gear:.95,fun:.9};
+const MSC={undies:.72,cozy:.85,desk:.78,gear:.6,fun:.5};
+const BASE={doll:.15,hat:.6,shirt:-.35,jacket:-.45,pants:-.3,shoes:.55,undies:-.3,hoodie:-.45,cozy:-.35,desk:-.3,gear:-.2,fun:-.25};
 for(const k of ORDER){const o=SCN[k],w=new T.Group(),inner=new T.Group(),inf=center(o.g);inner.add(o.g);w.add(inner);w.add(ground(inf.size.x*1.3+.4,inf.size.z*1.6+.5,inf.floor-.01));scene.add(w);Object.assign(o,{w,inner,rot:0,vel:0,jump:0})}
 
 // confetti
@@ -756,7 +834,7 @@ function frame(){
 }
 R.setAnimationLoop(frame);
 
-const OWN={boxers:'undies',briefs:'undies',bra:'undies',beanie:'cozy',socks:'cozy',phone:'desk',mug:'desk',key:'desk',poster:'gear',bag:'gear',stickers:'gear'},owner=k=>OWN[k]||k;
+const OWN={boxers:'undies',briefs:'undies',bra:'undies',beanie:'cozy',socks:'cozy',phone:'desk',mug:'desk',key:'desk',poster:'gear',bag:'gear',stickers:'gear',mask:'fun',duck:'fun',crown:'fun',door:'fun'},owner=k=>OWN[k]||k;
 onColor=k=>{PROD[k].set(COLORS[state[k]][1]);tq.add(k);const o=SCN[owner(k)];if(o)o.jump=1};
 if(document.fonts&&document.fonts.load){
  Promise.all([document.fonts.load('200px "Rubik Mono One"'),document.fonts.load('900 200px Rubik','גל אגדה')]).then(()=>{paint();Object.keys(PROD).forEach(k=>tq.add(k))}).catch(()=>{});
